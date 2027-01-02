@@ -135,11 +135,38 @@ class MockScreen: Identifiable {
         self.userIndicatorController = userIndicatorController
     }
     
+    /// Forest Network locks the app to its own server, so tests of the other sign in paths need to configure them.
+    private func overrideAccountProviders(_ accountProviders: [String], allowOtherAccountProviders: Bool) {
+        appSettings.override(accountProviders: accountProviders,
+                             allowOtherAccountProviders: allowOtherAccountProviders,
+                             hideBrandChrome: false,
+                             pushGatewayBaseURL: appSettings.pushGatewayBaseURL,
+                             oAuthRedirectURL: appSettings.oAuthRedirectURL,
+                             oAuthClientURIPath: appSettings.oAuthClientURIPath,
+                             websiteURL: appSettings.websiteURL,
+                             logoURL: appSettings.logoURL,
+                             copyrightURL: appSettings.copyrightURL,
+                             acceptableUseURL: appSettings.acceptableUseURL,
+                             privacyURL: appSettings.privacyURL,
+                             encryptionURL: appSettings.encryptionURL,
+                             deviceVerificationURL: appSettings.deviceVerificationURL,
+                             chatBackupDetailsURL: appSettings.chatBackupDetailsURL,
+                             identityPinningViolationDetailsURL: appSettings.identityPinningViolationDetailsURL,
+                             historySharingDetailsURL: appSettings.historySharingDetailsURL,
+                             elementWebHosts: appSettings.elementWebHosts,
+                             accountProvisioningHost: appSettings.accountProvisioningHost,
+                             bugReportApplicationID: appSettings.bugReportApplicationID,
+                             analyticsTermsURL: appSettings.analyticsTermsURL,
+                             mapTilerConfiguration: AppSettings.bundledMapTilerConfiguration)
+    }
+    
     lazy var coordinator: CoordinatorProtocol? = {
         switch id {
         case .serverSelection:
+            overrideAccountProviders(["matrix.org"], allowOtherAccountProviders: true)
+            
             let navigationStackCoordinator = NavigationStackCoordinator()
-            let coordinator = ServerSelectionScreenCoordinator(parameters: .init(authenticationService: AuthenticationService.mock,
+            let coordinator = ServerSelectionScreenCoordinator(parameters: .init(authenticationService: AuthenticationService.mock(classicAppManager: nil, appSettings: appSettings),
                                                                                  authenticationFlow: .login,
                                                                                  appSettings: appSettings,
                                                                                  homeserverHistoryManager: HomeserverHistoryManager(appSettings: appSettings),
@@ -147,34 +174,18 @@ class MockScreen: Identifiable {
             navigationStackCoordinator.setRootCoordinator(coordinator)
             return navigationStackCoordinator
         case .authenticationFlow, .provisionedAuthenticationFlow, .singleProviderAuthenticationFlow, .multipleProvidersAuthenticationFlow:
-            let appSettings: AppSettings! = appSettings
-            
-            if id == .singleProviderAuthenticationFlow || id == .multipleProvidersAuthenticationFlow {
-                let accountProviders = id == .singleProviderAuthenticationFlow ? ["example.com"] : ["guest.example.com", "example.com"]
-                appSettings.override(accountProviders: accountProviders,
-                                     allowOtherAccountProviders: false,
-                                     hideBrandChrome: false,
-                                     pushGatewayBaseURL: appSettings.pushGatewayBaseURL,
-                                     oAuthRedirectURL: appSettings.oAuthRedirectURL,
-                                     oAuthClientURIPath: appSettings.oAuthClientURIPath,
-                                     websiteURL: appSettings.websiteURL,
-                                     logoURL: appSettings.logoURL,
-                                     copyrightURL: appSettings.copyrightURL,
-                                     acceptableUseURL: appSettings.acceptableUseURL,
-                                     privacyURL: appSettings.privacyURL,
-                                     encryptionURL: appSettings.encryptionURL,
-                                     deviceVerificationURL: appSettings.deviceVerificationURL,
-                                     chatBackupDetailsURL: appSettings.chatBackupDetailsURL,
-                                     identityPinningViolationDetailsURL: appSettings.identityPinningViolationDetailsURL,
-                                     historySharingDetailsURL: appSettings.historySharingDetailsURL,
-                                     elementWebHosts: appSettings.elementWebHosts,
-                                     accountProvisioningHost: appSettings.accountProvisioningHost,
-                                     bugReportApplicationID: appSettings.bugReportApplicationID,
-                                     analyticsTermsURL: appSettings.analyticsTermsURL,
-                                     mapTilerConfiguration: AppSettings.bundledMapTilerConfiguration)
+            switch id {
+            case .authenticationFlow, .provisionedAuthenticationFlow:
+                overrideAccountProviders(["matrix.org"], allowOtherAccountProviders: true)
+            case .singleProviderAuthenticationFlow:
+                overrideAccountProviders(["example.com"], allowOtherAccountProviders: false)
+            case .multipleProvidersAuthenticationFlow:
+                overrideAccountProviders(["guest.example.com", "example.com"], allowOtherAccountProviders: false)
+            default:
+                break
             }
             
-            let flowCoordinator = AuthenticationFlowCoordinator(authenticationService: AuthenticationService.mock,
+            let flowCoordinator = AuthenticationFlowCoordinator(authenticationService: AuthenticationService.mock(classicAppManager: nil, appSettings: appSettings),
                                                                 bugReportService: BugReportServiceMock(.init()),
                                                                 navigationRootCoordinator: navigationRootCoordinator,
                                                                 appMediator: AppMediatorMock(.init()),

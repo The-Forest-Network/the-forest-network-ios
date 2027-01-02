@@ -87,7 +87,9 @@ class UserSessionScreenTests: XCTestCase {
         try await app.assertScreenshot(delay: .seconds(1))
     }
     
-    func testElementCall() {
+    func testElementCall() throws {
+        try XCTSkipIf(true, "Forest Network hides the call buttons until the server supports calls.")
+        
         let app = Application.launch(.userSessionScreen)
         
         app.buttons[A11yIdentifiers.homeScreen.roomName(firstRoomName)].tap()
@@ -171,7 +173,9 @@ class UserSessionScreenTests: XCTestCase {
         app.buttons[A11yIdentifiers.roomScreen.attachmentPickerDocuments].tap()
     }
     
-    func testLocationSharing() {
+    func testLocationSharing() throws {
+        try XCTSkipIf(true, "Forest Network ships without a map provider key, so location sharing is hidden.")
+        
         let app = Application.launch(.userSessionScreen)
         
         app.buttons[A11yIdentifiers.homeScreen.roomName(firstRoomName)].tap()
@@ -310,12 +314,8 @@ class UserSessionScreenTests: XCTestCase {
         // `Failed to scroll to visible (by AX action) Button` https://stackoverflow.com/a/33534187/730924
         profileButton.tap(.center)
         
-        // Open analytics
-        app.swipeUp() // Make sure the the analytics entry is visible
-        app.buttons[A11yIdentifiers.settingsScreen.analytics].tap()
-        
-        // Go back to settings
-        tapOnBackButton("Settings", app)
+        // Forest Network ships without analytics, so there's no analytics entry to open.
+        app.swipeUp() // Make sure the lower entries are visible
         
         // Open report a bug
         app.buttons[A11yIdentifiers.settingsScreen.reportBug].tap()
