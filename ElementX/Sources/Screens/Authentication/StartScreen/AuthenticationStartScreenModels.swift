@@ -43,8 +43,9 @@ struct AuthenticationStartScreenViewState: BindableState {
     var bindings = AuthenticationStartScreenViewStateBindings()
     
     var loginButtonTitle: String {
-        if let serverName {
-            L10n.screenOnboardingSignInTo(serverName)
+        if serverName != nil {
+            // Not "Sign in to <server>": there is only one server, and its address does not fit on the button.
+            L10n.screenChangeServerNavigationTitleLogin
         } else if showQRCodeLoginButton {
             L10n.screenOnboardingSignInManually
         } else {
