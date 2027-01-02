@@ -81,7 +81,7 @@ struct AppRouteURLParserTests {
     
     @Test(arguments: ["https://theforestnetwork.earth/village/open/",
                       "https://theforestnetwork.earth/village/open",
-                      "\(InfoPlistReader.app.appScheme)://open"])
+                      "\(InfoPlistReader.app.appScheme)://mobile.element.io/?account_provider=matrix.theforestnetwork.earth"])
     func openChatURL(base: String) throws {
         let roomID = "!abcdefghijklmnopqrstuvwxyz1234567890:theforestnetwork.earth"
         let eventID = "$abcdefghijklmnopqrstuvwxyz1234567890"
