@@ -393,12 +393,12 @@ extension AuthenticationService {
         mock(classicAppManager: nil)
     }
     
-    static func mock(classicAppManager: ClassicAppManagerProtocol?) -> AuthenticationService {
+    static func mock(classicAppManager: ClassicAppManagerProtocol?, appSettings: AppSettings = .volatile()) -> AuthenticationService {
         AuthenticationService(userSessionStore: UserSessionStoreMock(.init()),
                               encryptionKeyProvider: EncryptionKeyProvider(),
                               classicAppManager: classicAppManager,
                               clientFactory: AuthenticationClientFactoryMock(.init()),
-                              appSettings: .volatile(),
+                              appSettings: appSettings,
                               appHooks: AppHooks())
     }
 }

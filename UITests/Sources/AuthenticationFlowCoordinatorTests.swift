@@ -18,7 +18,7 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         try await verifyReportBugButton(app)
         
         // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        signIn(app)
         
         // Server Selection: Clear the default, enter a server address and submit.
         // The \n triggers confirm directly, navigating to the login screen.
@@ -43,7 +43,7 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         let app = Application.launch(.authenticationFlow)
         
         // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        signIn(app)
         
         // Server Selection: Clear the default, enter a server address and submit.
         // The \n triggers confirm directly, navigating to the login screen.
@@ -70,7 +70,7 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         let app = Application.launch(.authenticationFlow)
         
         // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        signIn(app)
         
         // Server Selection: Clear the default, enter a server address and submit.
         // The \n triggers confirm directly, navigating to the login screen.
@@ -99,7 +99,7 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         let app = Application.launch(.authenticationFlow)
         
         // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        signIn(app)
         
         // Server Selection: Clear the default, enter OAuth server and continue.
         app.textFields[A11yIdentifiers.changeServerScreen.server].clearAndTypeText("company.com\n", app: app)
@@ -143,7 +143,7 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         try await verifyReportBugButton(app)
         
         // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        signIn(app)
         
         // No server selection should be shown here
         
@@ -170,7 +170,7 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         try await verifyReportBugButton(app)
         
         // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        signIn(app)
         
         // No server selection should be shown here
         
@@ -194,7 +194,7 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         try await app.assertScreenshot()
         
         // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        signIn(app)
         
         // Server Selection: Tap the second server in the picker and confirm.
         // Use descendants(matching: .any) since ListRow used outside a List produces an ambiguous
@@ -212,6 +212,15 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         
         // Login Screen: Tap next
         app.buttons[A11yIdentifiers.loginScreen.continue].tap()
+    }
+    
+    /// Taps sign in and accepts the terms of use that are shown before signing in.
+    private func signIn(_ app: XCUIApplication) {
+        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+        
+        let agreeButton = app.buttons[A11yIdentifiers.termsAgreementScreen.agree]
+        XCTAssertTrue(agreeButton.waitForExistence(timeout: 5.0))
+        agreeButton.tap()
     }
     
     func verifyReportBugButton(_ app: XCUIApplication) async throws {
