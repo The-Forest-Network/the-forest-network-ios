@@ -79,6 +79,28 @@ struct AppRouteURLParserTests {
         #expect(route == .room(roomID: id, via: []))
     }
     
+    @Test(arguments: ["https://theforestnetwork.earth/village/open/",
+                      "https://theforestnetwork.earth/village/open",
+                      "\(InfoPlistReader.app.appScheme)://open"])
+    func openChatURL(base: String) throws {
+        let roomID = "!abcdefghijklmnopqrstuvwxyz1234567890:theforestnetwork.earth"
+        let eventID = "$abcdefghijklmnopqrstuvwxyz1234567890"
+        
+        let roomURL = try #require(URL(string: "\(base)#/room/\(roomID)"))
+        #expect(appRouteURLParser.route(from: roomURL) == .room(roomID: roomID, via: []))
+        
+        let eventURL = try #require(URL(string: "\(base)#/room/\(roomID)/\(eventID)"))
+        #expect(appRouteURLParser.route(from: eventURL) == .event(eventID: eventID, roomID: roomID, via: []))
+    }
+    
+    @Test(arguments: ["https://theforestnetwork.earth/village/open/",
+                      "https://theforestnetwork.earth/village/join/#/room/!abc:theforestnetwork.earth",
+                      "https://example.org/village/open/#/room/!abc:theforestnetwork.earth"])
+    func otherWebsiteURLs(string: String) throws {
+        let url = try #require(URL(string: string))
+        #expect(appRouteURLParser.route(from: url) == nil)
+    }
+    
     @Test
     func webUserIDURL() throws {
         let id = "@alice:matrix.org"

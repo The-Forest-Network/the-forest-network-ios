@@ -86,6 +86,7 @@ struct AppRouteURLParser {
             AppGroupURLParser(),
             MatrixPermalinkParser(),
             ElementWebURLParser(domains: appSettings.elementWebHosts),
+            OpenChatURLParser(websiteURL: appSettings.websiteURL),
             AccountProvisioningURLParser(domain: appSettings.accountProvisioningHost),
             OAuthCallbackURLParser(redirectURL: appSettings.oAuthRedirectURL)
         ]
@@ -183,6 +184,35 @@ private struct ElementWebURLParser: URLParser {
         }
         
         return url
+    }
+}
+
+/// The parser for the chat links in our emails, `https://theforestnetwork.earth/village/open/#/room/<id>/<event>`, and
+/// for the same link in the app's own scheme, `<scheme>://open#/room/<id>/<event>`, used by the button on that page.
+private struct OpenChatURLParser: URLParser {
+    let websiteURL: URL
+    
+    private let permalinkParser = MatrixPermalinkParser()
+    
+    func route(from url: URL) -> AppRoute? {
+        guard isOpenChatURL(url),
+              let fragment = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedFragment,
+              fragment.hasPrefix("/room/"),
+              let matrixToURL = URL(string: "https://matrix.to/#/\(fragment.dropFirst("/room/".count))") else {
+            return nil
+        }
+        
+        return permalinkParser.route(from: matrixToURL)
+    }
+    
+    private func isOpenChatURL(_ url: URL) -> Bool {
+        if url.scheme == InfoPlistReader.app.appScheme {
+            return url.host() == "open"
+        }
+        
+        return url.scheme == "https"
+            && url.host() == websiteURL.host()
+            && url.path().trimmingCharacters(in: ["/"]) == "village/open"
     }
 }
 
