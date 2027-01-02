@@ -75,9 +75,12 @@ struct DateTests {
         let threeDaysAgo = try #require(calendar.date(byAdding: .day, value: -3, to: startOfToday))
         #expect(threeDaysAgo.formattedDateSeparator() == threeDaysAgo.formatted(.dateTime.weekday(.wide)))
         
-        // This test will fail during the first 6 days of the year.
+        // The first week of the year has no earlier date in the same year to check.
         let startOfTheYear = try #require(calendar.dateInterval(of: .year, for: startOfToday)?.start)
-        #expect(startOfTheYear.formattedDateSeparator() == startOfTheYear.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+        let sixDaysAgo = try #require(calendar.date(byAdding: .day, value: -6, to: startOfToday))
+        if startOfTheYear < sixDaysAgo {
+            #expect(startOfTheYear.formattedDateSeparator() == startOfTheYear.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+        }
         
         let theMillennium = try #require(calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)))
         #expect(theMillennium.formattedDateSeparator() == theMillennium.formatted(.dateTime.weekday(.wide).day().month(.wide).year()))
